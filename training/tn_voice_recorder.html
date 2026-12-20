@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Companion — TN Dialect TTS Voice Recorder (100 Prompts)</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --accent:#38bdf8; --ok:#22c55e; --rec:#ef4444; --txt:#f1f5f9; --muted:#94a3b8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); padding:20px; display:flex; justify-content:center; }
+  .wrap { max-width:760px; width:100%; }
+  h1 { font-size:1.35rem; margin:0 0 6px; }
+  .sub { color:var(--muted); font-size:.9rem; margin:0 0 16px; }
+  .bar-bg { height:10px; background:#334155; border-radius:999px; overflow:hidden; margin-bottom:16px; }
+  .bar { height:100%; background:var(--ok); width:0%; transition:width .2s; }
+  .card { background:var(--card); border-radius:16px; padding:22px; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+  .meta { display:flex; justify-content:space-between; color:var(--muted); font-size:.85rem; margin-bottom:12px; }
+  .prompt { font-size:1.45rem; line-height:1.65; padding:18px; background:#0b1220; border-radius:12px; border:1px solid #334155; margin-bottom:16px; min-height:120px; }
+  .meter-bg { height:8px; background:#334155; border-radius:999px; overflow:hidden; margin-bottom:16px; }
+  .meter { height:100%; width:0%; background:var(--accent); transition:width 60ms linear; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+  button { border:none; border-radius:10px; padding:12px 18px; font-size:.95rem; font-weight:600; cursor:pointer; color:#fff; background:#334155; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .btn-rec { background:var(--rec); }
+  .btn-rec.recording { animation:pulse 1s infinite; }
+  .btn-ok { background:var(--ok); color:#052e16; }
+  .btn-dl { background:var(--accent); color:#082f49; }
+  @keyframes pulse { 50% { opacity:.55; } }
+  audio { width:100%; margin:8px 0 14px; }
+  .tip { font-size:.82rem; color:var(--muted); line-height:1.5; margin-top:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TN Dialect + English Terms Voice Studio</h1>
+  <p class="sub">Records clean 22,050 Hz mono WAVs for Stage 1b Piper TTS fine-tuning. Zero server upload — everything stays in your browser.</p>
+  <div class="bar-bg"><div class="bar" id="progBar"></div></div>
+  <div class="card">
+    <div class="meta">
+      <span id="idxLabel">Prompt 1 / 100 (tn_001.wav)</span>
+      <span id="doneLabel">Recorded: 0 / 100</span>
+    </div>
+    <div class="prompt" id="promptText"></div>
+    <div class="meter-bg"><div class="meter" id="volMeter"></div></div>
+    <div class="row">
+      <button id="recBtn" class="btn-rec">● Record (Space)</button>
+      <button id="prevBtn">← Prev</button>
+      <button id="nextBtn" class="btn-ok">Next →</button>
+      <button id="zipBtn" class="btn-dl" disabled>⬇ Download my_voice_wavs.zip</button>
+    </div>
+    <audio id="player" controls></audio>
+    <div class="tip">
+      <strong>Tips for studio-clean VITS:</strong> Turn off ceiling fan/AC, hold mic 15–20 cm away, keep one calm natural Tamil Nadu teacher tone across all clips, pause ~0.3s before &amp; after speaking. Keyboard: <b>Space</b> = start/stop recording, <b>Right Arrow</b> = next.
+    </div>
+  </div>
+</div>
+
+<script>
+const PROMPTS = [{"file": "tn_001.wav", "text": "வணக்கம்ப்பா! இன்னைக்கு நம்ம சயின்ஸ் பாடம் ரொம்ப சுலபமா படிக்கலாம்."}, {"file": "tn_002.wav", "text": "ரொம்ப சுலபமா சொல்றேன் பாருங்க, கவலைப்படாதீங்க."}, {"file": "tn_003.wav", "text": "ஓ, நல்ல கேள்விப்பா! இதை ஒரு சின்ன உதாரணத்தோட புரிஞ்சுக்கலாம்."}, {"file": "tn_004.wav", "text": "சூப்பர்! சரியா சொல்லிட்டீங்க. அடுத்த கேள்விக்கு போகலாமா?"}, {"file": "tn_005.wav", "text": "பரவாயில்லப்பா, தப்பு பண்றது சகஜம் தான். நம்ம இன்னொரு தடவை ட்ரை பண்ணலாம்."}, {"file": "tn_006.wav", "text": "இப்போ புரிஞ்சுதா? வேற ஏதாவது சந்தேகம் இருந்தா தயங்காம கேளுங்க."}, {"file": "tn_007.wav", "text": "கொஞ்சம் பொறுமையா யோசிச்சு பாருங்க, பதில் உங்க பாடத்துலயே இருக்கு."}, {"file": "tn_008.wav", "text": "இதை மனப்பாடம் பண்ண வேண்டாம், கான்செப்ட்ட புரிஞ்சுக்கிட்டா போதும்."}, {"file": "tn_009.wav", "text": "சரி, நம்ம இப்போ அடுத்த பக்கத்துல இருக்கிற முக்கியமான விஷயத்தை பாக்கலாம்."}, {"file": "tn_010.wav", "text": "நல்ல முயற்சி! இன்னும் கொஞ்சம் யோசிச்சா சரியான பதில் வந்துரும்."}, {"file": "tn_011.wav", "text": "Photosynthesis அப்படிங்கிறது செடிகள் சூரிய ஒளி, தண்ணி, carbon dioxide மூணையும் வச்சு தனக்கு தேவையான உணவை தானே தயாரிச்சுக்கிற முறை."}, {"file": "tn_012.wav", "text": "இது இலையில இருக்கிற chloroplast உள்ளே நடக்கும். கடைசியா நமக்கு சுவாசிக்க oxygen வெளிய வரும்."}, {"file": "tn_013.wav", "text": "செடிகள் பச்சையா இருக்க காரணம் அதுல இருக்கிற chlorophyll அப்படிங்கிற நிறமி தான்."}, {"file": "tn_014.wav", "text": "மனுஷங்க மூச்சு விடும்போது oxygen உள்ள இழுத்துட்டு carbon dioxide வெளிய விடுறோம்."}, {"file": "tn_015.wav", "text": "இதை தான் respiration அப்படின்னு சயின்ஸ்ல சொல்றோம்."}, {"file": "tn_016.wav", "text": "நம்ம உடம்புல இருக்கிற cell தான் உயிரினங்களோட அடிப்படை அலகு."}, {"file": "tn_017.wav", "text": "ஒவ்வொரு cell உள்ளேயும் nucleus இருக்கு. அதுதான் மொத்த cell வேலையையும் கண்ட்ரோல் பண்ணுது."}, {"file": "tn_018.wav", "text": "Mitochondria அப்படிங்கிறதை cell ஓட powerhouse அப்படின்னு சொல்லுவாங்க, ஏன்னா அதுதான் energy தயாரிக்குது."}, {"file": "tn_019.wav", "text": "நம்ம ரத்தத்துல red blood cells, white blood cells, அப்புறம் platelets மூணும் இருக்கு."}, {"file": "tn_020.wav", "text": "White blood cells தான் நம்ம உடம்பை நோய்கள்ல இருந்து பாதுகாக்குற காவலாளி மாதிரி வேலை செய்யுது."}, {"file": "tn_021.wav", "text": "கரண்ட் போற கம்பியை சுத்தி ஒரு magnetic field உருவாகுது."}, {"file": "tn_022.wav", "text": "அதனாலதான் பக்கத்துல இருக்கிற compass needle அந்த திசையில திரும்புது."}, {"file": "tn_023.wav", "text": "Ohm's law ரொம்ப சிம்பிள். Voltage அதிகமானா current அதிகமாகும்."}, {"file": "tn_024.wav", "text": "ஆனா circuit உள்ள resistance அதிகமானா current ஓட அளவு குறையும்."}, {"file": "tn_025.wav", "text": "மின்சாரம் பாயுற வேகத்தை நம்ம ampere அப்படிங்கிற அளவுல அளக்குறோம்."}, {"file": "tn_026.wav", "text": "Voltage அளக்குறதுக்கு voltmeter பயன்படுத்தணும், current அளக்குறதுக்கு ammeter பயன்படுத்தணும்."}, {"file": "tn_027.wav", "text": "வீட்டுல இருக்கிற பல்பு, ஃபேன் எல்லாமே parallel circuit முறையில தான் இணைச்சிருப்பாங்க."}, {"file": "tn_028.wav", "text": "ஒரு பல்பு ஃபியூஸ் ஆனாலும் மத்த பொருட்கள் எல்லாம் தொடர்ந்து வேலை செய்யும்."}, {"file": "tn_029.wav", "text": "பூமி எல்லா பொருட்களையும் கீழே இழுக்குற விசையை தான் gravity அப்படின்னு சொல்றோம்."}, {"file": "tn_030.wav", "text": "மேல தூக்கிப் போட்ட பந்து கீழ விழுறதுக்கு காரணம் இந்த gravitational force தான்."}, {"file": "tn_031.wav", "text": "Newton ஓட முதல் விதி என்ன சொல்லுதுன்னா, எந்த பொருளும் வெளிய இருந்து force கொடுக்காத வரைக்கும் அப்படியே இருக்கும்."}, {"file": "tn_032.wav", "text": "இதை தான் inertia அப்படின்னு சொல்றாங்க. ஓடுற பஸ் திடீர்னு பிரேக் போட்டா நம்ம முன்னாடி சாயுறது இதுக்கு தான்."}, {"file": "tn_033.wav", "text": "ஒவ்வொரு செயலுக்கும் சமமான, எதிர் திசையில ஒரு எதிர்வினை இருக்கும். இதுதான் Newton ஓட மூணாவது விதி."}, {"file": "tn_034.wav", "text": "ராக்கெட் மேல பறக்குறது இந்த action and reaction தத்துவத்துல தான் வேலை செய்யுது."}, {"file": "tn_035.wav", "text": "ரெண்டு பரப்பு ஒண்ணோடு ஒண்ணு உராயும்போது உருவாகுற விசையை friction அப்படின்னு சொல்றோம்."}, {"file": "tn_036.wav", "text": "Friction இல்லன்னா நம்மளால தரையில வழுக்காம நடக்கவே முடியாது."}, {"file": "tn_037.wav", "text": "ஒளி நேர்க்கோட்டுல பயணம் பண்ணும். கண்ணாடியில பட்டு திரும்புறதை reflection அப்படின்னு சொல்றோம்."}, {"file": "tn_038.wav", "text": "தண்ணிக்குள்ள போட்ட பென்சில் வளைஞ்ச மாதிரி தெரியுறதுக்கு காரணம் refraction."}, {"file": "tn_039.wav", "text": "சூரிய ஒளி ஒரு prism வழியா போகும்போது ஏழு நிறங்களா பிரியும். இதை spectrum அப்படின்னு சொல்லுவாங்க."}, {"file": "tn_040.wav", "text": "சத்தம் பரவுறதுக்கு காத்து மாதிரி ஒரு medium கண்டிப்பா தேவை. ஆனா வெளிச்சத்துக்கு அது தேவையில்லை."}, {"file": "tn_041.wav", "text": "அதனாலதான் விண்வெளியில நம்மால சூரியனை பார்க்க முடியுது, ஆனா சத்தத்தை கேட்க முடியாது."}, {"file": "tn_042.wav", "text": "ஒரு பொருள் வெப்பமாகும்போது அதுல இருக்கிற molecules வேகமா நகர ஆரம்பிக்கும்."}, {"file": "tn_043.wav", "text": "தண்ணியை நூறு டிகிரி celsius வரைக்கும் சூடு பண்ணா அது ஆவியா மாறிடும். இதுதான் boiling point."}, {"file": "tn_044.wav", "text": "பனிக்கட்டி உருகி தண்ணியா மாறுறதை melting அப்படின்னு சொல்றோம்."}, {"file": "tn_045.wav", "text": "நீராவி குளிர்ந்து மறுபடியும் தண்ணியா மாறுறது தான் condensation. மழை பெய்யுறதுக்கு இது ரொம்ப முக்கியம்."}, {"file": "tn_046.wav", "text": "அணுவை நம்ம atom அப்படின்னு சொல்றோம். இதுக்குள்ள protons, neutrons, electrons மூணும் இருக்கு."}, {"file": "tn_047.wav", "text": "Protons நேர்மறை மின்னூட்டம் கொண்டது, electrons எதிர்மறை மின்னூட்டம் கொண்டது."}, {"file": "tn_048.wav", "text": "Neutrons க்கு எந்த மின்னூட்டமும் இல்ல, அது neutral ஆ இருக்கும்."}, {"file": "tn_049.wav", "text": "Periodic table ல எல்லா elements உம் அதோட atomic number வரிசையில அடுக்கி வச்சிருப்பாங்க."}, {"file": "tn_050.wav", "text": "புளிப்பு சுவை இருக்கிற பொருட்கள்ல acid இருக்கும், எலுமிச்சை பழத்துல citric acid இருக்கு."}, {"file": "tn_051.wav", "text": "சோப்பு மாதிரி வழுவழுப்பா இருக்கிற பொருட்கள்ல base இருக்கும்."}, {"file": "tn_052.wav", "text": "Acid உம் base உம் சேரும்போது salt உம் தண்ணியும் உருவாகும். இதை neutralization reaction அப்படின்னு சொல்றாங்க."}, {"file": "tn_053.wav", "text": "ஒரு கரைசல் எவ்வளவு அமிலமா இருக்குன்னு தெரிஞ்சுக்க pH scale பயன்படுத்துறோம்."}, {"file": "tn_054.wav", "text": "தூய தண்ணியோட pH மதிப்பு ஏழு. ஏழுக்கு கீழ இருந்தா acid, ஏழுக்கு மேல இருந்தா base."}, {"file": "tn_055.wav", "text": "இரும்பு துருப்பிடிக்கிறது ஒரு slow chemical change. காத்துல இருக்கிற ஈரப்பதமும் oxygen உம் சேர்ந்து இதை உண்டாக்குது."}, {"file": "tn_056.wav", "text": "கணக்கு பாடம் ரொம்ப ஈஸிப்பா, படிப்படியா போட்டா தப்பே வராது."}, {"file": "tn_057.wav", "text": "முக்கோணத்தோட மூணு கோணங்களையும் கூட்டுனா எப்பவுமே நூத்தி எண்பது டிகிரி தான் வரும்."}, {"file": "tn_058.wav", "text": "Pythagoras theorem ஒரு right angled triangle க்கு மட்டும் தான் பொருந்தும்."}, {"file": "tn_059.wav", "text": "வட்டத்தோட பரப்பளவு கண்டுபிடிக்க pi r squared அப்படிங்கிற formula பயன்படுத்தணும்."}, {"file": "tn_060.wav", "text": "Linear equation தீர்க்கும்போது இடது பக்கத்துல இருக்கிற எண்ணை வலது பக்கத்துக்கு மாத்துனா குறி மாறும்."}, {"file": "tn_061.wav", "text": "ஒரு எண்ணை அதே எண்ணால பெருக்குனா கிடைக்கிறது தான் square number."}, {"file": "tn_062.wav", "text": "Probability அப்படிங்கிறது ஒரு நிகழ்ச்சி நடக்க எவ்வளவு வாய்ப்பு இருக்குன்னு சொல்றது தான்."}, {"file": "tn_063.wav", "text": "நாணயத்தை சுண்டி விட்டா தலை விழுறதுக்கு ஐம்பது சதவீதம் வாய்ப்பு இருக்கு."}, {"file": "tn_064.wav", "text": "Percentage கணக்குல எப்பவுமே நூறை அடிப்படையா வச்சு தான் கணக்கிடுவோம்."}, {"file": "tn_065.wav", "text": "கடிகாரத்துல ஒரு மணி நேரத்துக்கு அறுபது நிமிஷம், ஒரு நிமிஷத்துக்கு அறுபது நொடி."}, {"file": "tn_066.wav", "text": "இந்தியாவுல உள்ள மிகப்பெரிய மலைத்தொடர் Himalayas. இது வடக்கு எல்லையில இருக்கு."}, {"file": "tn_067.wav", "text": "தமிழ்நாட்டுல பாயுற முக்கியமான ஆறு காவிரி. இது விவசாயத்துக்கு ரொம்ப உதவியா இருக்கு."}, {"file": "tn_068.wav", "text": "தென்மேற்கு பருவக்காற்று ஜூன் மாசத்துல ஆரம்பிச்சு இந்தியா முழுக்க நல்ல மழையை கொடுக்குது."}, {"file": "tn_069.wav", "text": "பூமி தன்னைத்தானே சுத்துறதால இரவும் பகலும் மாறி மாறி வருது. இதை rotation அப்படின்னு சொல்றோம்."}, {"file": "tn_070.wav", "text": "பூமி சூரியனை சுத்தி வர்றதால பருவ காலங்கள் மாறுது. இதை revolution அப்படின்னு சொல்றோம்."}, {"file": "tn_071.wav", "text": "சோழர்கள் காலத்துல தஞ்சாவூர் பெரிய கோயில் கட்டப்பட்டது. இது உலக அளவுல புகழ் பெற்றது."}, {"file": "tn_072.wav", "text": "சங்க இலக்கியம் தமிழ் மக்களோட பழமையான வாழ்க்கை முறையை அழகா எடுத்துச் சொல்லுது."}, {"file": "tn_073.wav", "text": "நம்ம இந்திய அரசியலமைப்பு சட்டம் ஆயிரத்தி தொள்ளாயிரத்தி ஐம்பது ஜனவரி இருபத்தி ஆறுல நடைமுறைக்கு வந்துச்சு."}, {"file": "tn_074.wav", "text": "மக்களால் தேர்ந்தெடுக்கப்பட்ட அரசு தான் democracy அப்படின்னு அழைக்கப்படுது."}, {"file": "tn_075.wav", "text": "கம்ப்யூட்டர்ல CPU தான் மூளை மாதிரி வேலை செய்யுது. எல்லா கணக்குகளையும் இதுதான் போடுது."}, {"file": "tn_076.wav", "text": "RAM அப்படிங்கிறது தற்காலிக நினைவகம். கம்ப்யூட்டர் ஆஃப் பண்ணா அதுல உள்ள தகவல் அழிஞ்சிரும்."}, {"file": "tn_077.wav", "text": "Algorithm அப்படிங்கிறது ஒரு பிரச்சனையை தீர்க்கிறதுக்கான வரிசையான படிகள் தான்."}, {"file": "tn_078.wav", "text": "இணையம் மூலமா உலகத்துல எங்க இருந்தாலும் நம்மால தகவல்களை உடனே பகிர்ந்துக்க முடியுது."}, {"file": "tn_079.wav", "text": "பாடத்துல உள்ள படத்தை நல்லா பாருங்க, அதுல ஒவ்வொரு பாகமும் தெளிவா குறிச்சிருக்காங்க."}, {"file": "tn_080.wav", "text": "உங்க புத்தகத்துல இந்த விஷயத்தை பத்தி தகவல் இல்லப்பா. வேற பக்கம் திறந்து கேளுங்க."}, {"file": "tn_081.wav", "text": "இந்த கேள்விக்கான பதில் நம்ம இப்போ படிச்ச பகுதியில இல்ல. பாடத்தை இன்னொரு தடவை சரிபார்க்கலாம்."}, {"file": "tn_082.wav", "text": "சின்னதா ஒரு quiz வெச்சுக்கலாமா? தயாரா இருக்கீங்களா?"}, {"file": "tn_083.wav", "text": "முதல் கேள்வி, செடிகள் உணவு தயாரிக்க தேவையான முக்கியமான வாயு எது?"}, {"file": "tn_084.wav", "text": "ரெண்டாவது கேள்வி, ஒரு circuit ல voltage அளக்குற கருவி பெயர் என்ன?"}, {"file": "tn_085.wav", "text": "மூணாவது கேள்வி, நம்ம cell ல energy தயாரிக்குற பாகத்தோட பெயர் என்ன?"}, {"file": "tn_086.wav", "text": "சரியான பதில் carbon dioxide. நல்லா ஞாபகம் வச்சுக்கிட்டீங்க!"}, {"file": "tn_087.wav", "text": "இன்னைக்கு நம்ம படிச்ச முக்கியமான மூணு பாயிண்ட்டை சுருக்கமா திருப்பி பாத்துக்கலாம்."}, {"file": "tn_088.wav", "text": "பரீட்சையில நல்ல மார்க் வாங்க தினமும் அரை மணி நேரம் திருப்பி படிச்சா போதும்."}, {"file": "tn_089.wav", "text": "தண்ணி நிறைய குடிங்க, நல்லா தூங்குங்க, அப்போதான் படிச்சது மனசுல நிக்கும்."}, {"file": "tn_090.wav", "text": "சரிப்பா, இன்னைக்கு கிளாஸ் இத்தோட முடிச்சுக்கலாம். நாளைக்கு அடுத்த பாடம் பாக்கலாம்!"}, {"file": "tn_091.wav", "text": "Photosynthesis is the process by which green plants make their own food using sunlight, water, and carbon dioxide."}, {"file": "tn_092.wav", "text": "Ohm's law states that the electric current flowing through a conductor is directly proportional to the voltage across it."}, {"file": "tn_093.wav", "text": "Every cell contains a nucleus that controls all activities, and mitochondria that generate energy."}, {"file": "tn_094.wav", "text": "When electric current passes through a copper wire, a magnetic field is produced around it."}, {"file": "tn_095.wav", "text": "Gravity is the natural force by which the Earth pulls all objects towards its center."}, {"file": "tn_096.wav", "text": "An acid reacts with a base to form salt and water in a neutralization reaction."}, {"file": "tn_097.wav", "text": "In a right angled triangle, the square of the hypotenuse equals the sum of the squares of the other two sides."}, {"file": "tn_098.wav", "text": "The Earth completes one rotation on its axis in twenty four hours, causing day and night."}, {"file": "tn_099.wav", "text": "Great job! You got that answer completely right. Shall we move to the next question?"}, {"file": "tn_100.wav", "text": "This detail is not mentioned in your current textbook page. Let us check another section together."}];
+const TARGET_SR = 22050;
+let idx = 0;
+const saved = new Map(); // index -> { wavBytes: Uint8Array, url: string }
+
+let audioCtx, stream, source, processor, analyser, pcmChunks = [], recording = false, animId;
+
+const promptEl = document.getElementById("promptText");
+const idxEl = document.getElementById("idxLabel");
+const doneEl = document.getElementById("doneLabel");
+const progEl = document.getElementById("progBar");
+const volEl = document.getElementById("volMeter");
+const recBtn = document.getElementById("recBtn");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const zipBtn = document.getElementById("zipBtn");
+const player = document.getElementById("player");
+
+function render() {
+  const p = PROMPTS[idx];
+  promptEl.textContent = p.text;
+  idxEl.textContent = `Prompt ${idx + 1} / ${PROMPTS.length} (${p.file})${saved.has(idx) ? " ✓" : ""}`;
+  doneEl.textContent = `Recorded: ${saved.size} / ${PROMPTS.length}`;
+  progEl.style.width = `${(saved.size / PROMPTS.length) * 100}%`;
+  prevBtn.disabled = idx === 0 || recording;
+  nextBtn.disabled = idx === PROMPTS.length - 1 || recording;
+  zipBtn.disabled = saved.size === 0 || recording;
+  if (saved.has(idx)) {
+    player.src = saved.get(idx).url;
+    player.style.display = "block";
+  } else {
+    player.removeAttribute("src");
+    player.load();
+    player.style.display = "none";
+  }
+}
+
+function downsampleAndEncodeWav(floatChunks, inRate, outRate) {
+  let total = 0;
+  for (const c of floatChunks) total += c.length;
+  const merged = new Float32Array(total);
+  let off = 0;
+  for (const c of floatChunks) { merged.set(c, off); off += c.length; }
+
+  const ratio = inRate / outRate;
+  const outLen = Math.round(merged.length / ratio);
+  const resampled = new Float32Array(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const pos = i * ratio;
+    const i0 = Math.floor(pos);
+    const i1 = Math.min(i0 + 1, merged.length - 1);
+    const frac = pos - i0;
+    resampled[i] = merged[i0] * (1 - frac) + merged[i1] * frac;
+  }
+
+  const buf = new ArrayBuffer(44 + outLen * 2);
+  const v = new DataView(buf);
+  const wr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  wr(0, "RIFF"); v.setUint32(4, 36 + outLen * 2, true); wr(8, "WAVE");
+  wr(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, outRate, true); v.setUint32(28, outRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  wr(36, "data"); v.setUint32(40, outLen * 2, true);
+  let p = 44;
+  for (let i = 0; i < outLen; i++) {
+    const s = Math.max(-1, Math.min(1, resampled[i]));
+    v.setInt16(p, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    p += 2;
+  }
+  return new Uint8Array(buf);
+}
+
+async function toggleRec() {
+  if (!recording) {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    source = audioCtx.createMediaStreamSource(stream);
+    analyser = audioCtx.createAnalyser(); analyser.fftSize = 256;
+    processor = audioCtx.createScriptProcessor(4096, 1, 1);
+    pcmChunks = [];
+    processor.onaudioprocess = e => { if (recording) pcmChunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+    source.connect(analyser); source.connect(processor); processor.connect(audioCtx.destination);
+    recording = true;
+    recBtn.textContent = "■ Stop Recording (Space)";
+    recBtn.classList.add("recording");
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    const tick = () => {
+      if (!recording) return;
+      analyser.getByteTimeDomainData(data);
+      let pk = 0;
+      for (let i = 0; i < data.length; i++) pk = Math.max(pk, Math.abs(data[i] - 128) / 128);
+      volEl.style.width = `${Math.min(100, pk * 140)}%`;
+      animId = requestAnimationFrame(tick);
+    };
+    tick();
+    render();
+  } else {
+    recording = false;
+    cancelAnimationFrame(animId);
+    volEl.style.width = "0%";
+    const inRate = audioCtx.sampleRate;
+    processor.disconnect(); source.disconnect();
+    stream.getTracks().forEach(t => t.stop());
+    await audioCtx.close();
+    const wavBytes = downsampleAndEncodeWav(pcmChunks, inRate, TARGET_SR);
+    if (saved.has(idx)) URL.revokeObjectURL(saved.get(idx).url);
+    const url = URL.createObjectURL(new Blob([wavBytes], { type: "audio/wav" }));
+    saved.set(idx, { wavBytes, url });
+    recBtn.textContent = "● Record (Space)";
+    recBtn.classList.remove("recording");
+    render();
+  }
+}
+
+// Minimal pure-JS ZIP (STORE mode, zero dependencies!)
+function crc32(bytes) {
+  let c = -1;
+  for (let i = 0; i < bytes.length; i++) {
+    c ^= bytes[i];
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+  }
+  return (c ^ -1) >>> 0;
+}
+function buildZip(entries) {
+  const parts = [], central = [];
+  let offset = 0;
+  const enc = new TextEncoder();
+  for (const { name, data } of entries) {
+    const nameB = enc.encode(name), crc = crc32(data), len = data.length;
+    const lh = new Uint8Array(30 + nameB.length), lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint32(14, crc, true);
+    lv.setUint32(18, len, true); lv.setUint32(22, len, true); lv.setUint16(26, nameB.length, true);
+    lh.set(nameB, 30); parts.push(lh, data);
+
+    const ch = new Uint8Array(46 + nameB.length), cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, len, true); cv.setUint32(24, len, true);
+    cv.setUint16(28, nameB.length, true); cv.setUint32(42, offset, true);
+    ch.set(nameB, 46); central.push(ch);
+    offset += lh.length + len;
+  }
+  const cSize = central.reduce((a, b) => a + b.length, 0);
+  const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, cSize, true); ev.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, eocd], { type: "application/zip" });
+}
+
+zipBtn.onclick = () => {
+  const entries = [];
+  const metaLines = ["wav_file|text"];
+  const keys = [...saved.keys()].sort((a, b) => a - b);
+  for (const k of keys) {
+    entries.push({ name: PROMPTS[k].file, data: saved.get(k).wavBytes });
+    metaLines.push(`${PROMPTS[k].file}|${PROMPTS[k].text}`);
+  }
+  entries.push({ name: "metadata.csv", data: new TextEncoder().encode(metaLines.join("\n") + "\n") });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(buildZip(entries));
+  a.download = "my_voice_wavs.zip";
+  a.click();
+};
+
+recBtn.onclick = toggleRec;
+prevBtn.onclick = () => { if (idx > 0) { idx--; render(); } };
+nextBtn.onclick = () => { if (idx < PROMPTS.length - 1) { idx++; render(); } };
+window.addEventListener("keydown", e => {
+  if (e.code === "Space") { e.preventDefault(); toggleRec(); }
+  else if (e.code === "ArrowRight" && !recording && idx < PROMPTS.length - 1) { idx++; render(); }
+  else if (e.code === "ArrowLeft" && !recording && idx > 0) { idx--; render(); }
+});
+render();
+</script>
+</body>
+</html>
